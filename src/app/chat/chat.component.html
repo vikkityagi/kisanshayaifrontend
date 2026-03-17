@@ -1,15 +1,15 @@
 <div class="chat-container">
+
   <div class="header">
-  🌾 KisanSahay <span>AI</span>
-</div>
+    🌾 KisanSahay <span>AI</span>
+  </div>
+
   <div *ngFor="let msg of messages">
 
-    <!-- User Message -->
     <div class="user-message" *ngIf="msg.sender === 'user'">
       {{msg.text}}
     </div>
 
-    <!-- AI Message -->
     <div class="ai-message" *ngIf="msg.sender === 'bot'" [innerHTML]="formatMessage(msg.text)">
     </div>
 
@@ -17,7 +17,28 @@
 
 </div>
 
+
 <div class="input-box">
-  <input [(ngModel)]="userInput" placeholder="Ask about government schemes...">
+
+  <!-- overlay text -->
+  <div class="input-overlay">
+
+    <!-- <span class="typed-text">{{userInput}}</span> -->
+
+    <span class="ghost-overlay" *ngIf="ghostSuggestions">
+      {{ghostSuggestions.substring(userInput.length)}}
+    </span>
+
+  </div>
+
+  <!-- actual input -->
+  <input
+    [(ngModel)]="userInput"
+    (keyup)="getSuggestions()"
+    (keydown)="handleKeyDown($event)"
+    placeholder="Ask about government schemes..."
+  >
+
   <button (click)="sendMessage()">Send</button>
+
 </div>
