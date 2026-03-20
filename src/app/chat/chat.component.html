@@ -6,38 +6,62 @@
 
   <div *ngFor="let msg of messages">
 
-    <div class="user-message" *ngIf="msg.sender === 'user'">
+    <div class="user-message" *ngIf="msg.sender === 'user' && msg.type === 'text'">
       {{msg.text}}
     </div>
 
-    <div class="ai-message" *ngIf="msg.sender === 'bot'" [innerHTML]="formatMessage(msg.text)">
+    <!-- WEATHER UI -->
+    <div *ngIf="msg.type === 'weather' && msg.sender === 'bot'" class="weather-card">
+
+      <div class="title">🌦️ {{msg.city}} ka Mausam</div>
+
+      <div class="weather-days">
+        <div class="day" *ngFor="let d of msg.data">
+
+          <div class="date">
+            {{d.date | date:'EEE'}}<br>
+            <span class="full-date">{{d.date | date:'dd MMM'}}</span>
+          </div>
+
+          <div class="icon">
+            <span *ngIf="d.condition === 'Rain'">🌧️</span>
+            <span *ngIf="d.condition === 'Clouds'">☁️</span>
+            <span *ngIf="d.condition === 'Clear'">☀️</span>
+          </div>
+
+          <div class="temp">{{d.temp}}°C</div>
+          <div class="rain">{{d.rain}}%</div>
+
+        </div>
+      </div>
+
     </div>
 
+    <!-- </div> -->
+
+    <div class="ai-message" *ngIf="msg.sender === 'bot' && msg.type === 'text'" [innerHTML]="formatMessage(msg.text)">
+    </div>
+
+  </div>
+  <!-- Map inside chat -->
+  <div *ngIf="showMap" class="map-container">
+    <div class="map-header">📍 Location select kare</div>
+    <google-map height="350px" width="100%" [center]="center" [zoom]="7" (mapClick)="onMapClick($event)">
+    </google-map>
+    <map-marker *ngIf="markerPosition" [position]="markerPosition">
+    </map-marker>
   </div>
 
 </div>
 
 
+
 <div class="input-box">
 
-  <!-- overlay text -->
-  <div class="input-overlay">
 
-    <!-- <span class="typed-text">{{userInput}}</span> -->
-
-    <span class="ghost-overlay" *ngIf="ghostSuggestions">
-      {{ghostSuggestions.substring(userInput.length)}}
-    </span>
-
-  </div>
 
   <!-- actual input -->
-  <input
-    [(ngModel)]="userInput"
-    (keyup)="getSuggestions()"
-    (keydown)="handleKeyDown($event)"
-    placeholder="Ask about government schemes..."
-  >
+  <input [(ngModel)]="userInput" (keydown)="handleKeyDown($event)" placeholder="Ask about government schemes...">
 
   <button (click)="sendMessage()">Send</button>
 
